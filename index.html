@@ -36,6 +36,9 @@
     border-radius: 4px;
   }
   .boxed-text {
+    /* inline-block, so that when the title wraps on a narrow screen it stays in one box
+       instead of being boxed per line */
+    display: inline-block;
     border: 1px solid black;
     padding-top: 4px;
     padding-bottom: 4px;
@@ -205,8 +208,8 @@
           </optgroup>
           <optgroup label="Other">
             <option value="hex-color">Hex colors</option>
-            <option value="rand44">Uppercase 4x4 with replacement</option>
-            <option value="rand55">Uppercase 5x5 permutations</option>
+            <option value="rand44">4x4 alpha</option>
+            <option value="rand55">5x5 permute</option>
           </optgroup>
         </select>
       </td>
