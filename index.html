@@ -187,11 +187,27 @@
     <tr>
       <td style="text-align:right">
         <select tabindex=1 id="generator-dropdown">
-          <option value="full-rando" selected>Passwords with symbols</option>
-          <option value="rand-alpha-num">Alphanumeric passwords</option>
-          <option value="rand44">Uppercase 4x4 with replacement</option>
-          <option value="rand55">Uppercase 5x5 permutations</option>
-          <option value="randipv4">IPv4 addresses</option>
+          <optgroup label="Passwords and tokens">
+            <option value="full-rando" selected>Passwords with symbols</option>
+            <option value="rand-alpha-num">Alphanumeric passwords</option>
+            <option value="hex-token">Hex tokens</option>
+            <option value="base64url-token">URL-safe base64 tokens</option>
+            <option value="pin">Numeric PINs</option>
+          </optgroup>
+          <optgroup label="Identifiers">
+            <option value="uuid4">UUIDs (version 4)</option>
+            <option value="uuid7">UUIDs (version 7)</option>
+          </optgroup>
+          <optgroup label="Network">
+            <option value="randipv4">IPv4 addresses</option>
+            <option value="ipv6">IPv6 addresses</option>
+            <option value="mac">MAC addresses</option>
+          </optgroup>
+          <optgroup label="Other">
+            <option value="hex-color">Hex colors</option>
+            <option value="rand44">Uppercase 4x4 with replacement</option>
+            <option value="rand55">Uppercase 5x5 permutations</option>
+          </optgroup>
         </select>
       </td>
       <td>&nbsp;</td>
@@ -202,7 +218,7 @@
         <input tabindex=2 type="number" id="length-input" style="width:6ch">
       </td>
       <td>&nbsp;</td>
-      <td class="smallertext"> Password length </td>
+      <td class="smallertext" id="length-label"> Password length </td>
     </tr>
     <tr>
       <td style="text-align:right">
@@ -274,6 +290,7 @@
       this.elements.output = new TextSpan("output", "")
       this.elements.message = new TextSpan("output-message", "")
       this.elements.description = new TextSpan("generator-description", "")
+      this.elements.lengthLabel = new TextSpan("length-label", "Password length")
       this.elements.lengthRow = new GenericElement("length-row")
 
       // Local-storage-backed: generator choice, password length, and how-many.
@@ -332,7 +349,10 @@
     onGeneratorChanged() {
       const gen = this.currentGenerator()
       this.elements.description.set(gen.description)
-      // Only the password-style generators use the length.
+      // Only some generators use the length, and its meaning varies.
+      if (gen.usesLength) {
+        this.elements.lengthLabel.set(gen.lengthLabel)
+      }
       this.elements.lengthRow.underlying.classList.toggle("dimmed", !gen.usesLength)
       this.elements.lengthInput.underlying.disabled = !gen.usesLength
     }
@@ -360,12 +380,6 @@
       const count = this.elements.countInput.get()
 
       this.clear()
-
-      if (gen.usesLength && length < gen.minLength) {
-        this.elements.message.set(
-          gen.label + ": the length must be at least " + gen.minLength + ".")
-        return
-      }
 
       try {
         for (let i = 0; i < count; i++) {

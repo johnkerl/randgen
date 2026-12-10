@@ -1,7 +1,9 @@
 "use strict";
 
-// Ports of the Python generators: fundam/rand44, fundam/rand55, fundam/randipv4,
-// one-offs/full-rando, one-offs/rand-alpha-num.
+// Derived from the Python generators fundam/rand44, fundam/rand55, fundam/randipv4,
+// one-offs/full-rando, and one-offs/rand-alpha-num. The JavaScript need not match them exactly.
+// The other generators (tokens, PINs, UUIDs, IPv6, MAC addresses, colors) have no Python
+// counterpart.
 //
 // Randomness is from crypto.getRandomValues, not Math.random.
 
@@ -19,6 +21,16 @@ export function randInt(n) {
       return buf[0] % n
     }
   }
+}
+
+export function randomBytes(n) {
+  const bytes = new Uint8Array(n)
+  crypto.getRandomValues(bytes)
+  return bytes
+}
+
+function toHex(bytes) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
 }
 
 export function choice(string) {
@@ -85,18 +97,37 @@ const A_TO_Z_NO_J = "ABCDEFGHIKLMNOPQRSTUVWXYZ"
 
 const MAX_TRIES = 10000
 
+const HEX_DIGITS = "0123456789abcdef"
+const DIGITS = "0123456789"
+const BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+
+// 16 bytes -> 8-4-4-4-12 hex groups.
+function formatUUID(bytes) {
+  const h = toHex(bytes)
+  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20, 32)].join("-")
+}
+
 // ----------------------------------------------------------------
-// Each generator: id (the Python script's name; also the stored dropdown value), label (shown to the user), description, usesLength, minLength (if usesLength), generate(length).
+// Each generator has:
+// * id: the Python script's name, for those with one; also the stored dropdown value
+// * label: shown to the user
+// * description: shown under the controls
+// * usesLength, and if so lengthLabel (the text next to the length field)
+// * generate(length)
 
 export const GENERATORS = [
   {
     id: "full-rando",
     label: "Passwords with symbols",
     description:
-      "Password: lowercase, uppercase, digits, and the symbols !@#$%^&, with at least one of each kind. The length must be at least 8. Easily confused characters (I O l 0 1) are left out.",
+      "Password: lowercase, uppercase, digits, and the symbols !@#$%^&, with at least one of each kind. Lengths under 4 are too short to have one of each, so for those the requirement is dropped. Easily confused characters (I O l 0 1) are left out.",
     usesLength: true,
-    minLength: 8,
+    lengthLabel: "Password length",
     generate(length) {
+      // One character from each of four sets needs a length of at least 4.
+      if (length < 4) {
+        return randomString(FR_ALL, length)
+      }
       const accept = (w) =>
         countIn(w, FR_LOWERS) >= 1 &&
         countIn(w, FR_UPPERS) >= 1 &&
@@ -110,9 +141,69 @@ export const GENERATORS = [
     label: "Alphanumeric passwords",
     description: "Letters and digits, with no per-class requirements. Each digit is twice as likely as each letter. Easily confused characters (I O l 0 1) are left out.",
     usesLength: true,
-    minLength: 1,
+    lengthLabel: "Password length",
     generate(length) {
       return randomString(AN_ALL, length)
+    },
+  },
+  {
+    id: "hex-token",
+    label: "Hex tokens",
+    description: "Random lowercase hexadecimal digits (0-9, a-f), uniformly distributed. The length is in characters, so each character is 4 bits.",
+    usesLength: true,
+    lengthLabel: "Length (characters)",
+    generate(length) {
+      return randomString(HEX_DIGITS, length)
+    },
+  },
+  {
+    id: "base64url-token",
+    label: "URL-safe base64 tokens",
+    description: "Random characters from the base64url alphabet (A-Z, a-z, 0-9, - and _), uniformly distributed, and with no padding. The length is in characters, so each character is 6 bits.",
+    usesLength: true,
+    lengthLabel: "Length (characters)",
+    generate(length) {
+      return randomString(BASE64URL, length)
+    },
+  },
+  {
+    id: "pin",
+    label: "Numeric PINs",
+    description: "Random decimal digits, 0-9, uniformly distributed. Unlike the passwords, these include 0 and 1.",
+    usesLength: true,
+    lengthLabel: "PIN length (digits)",
+    generate(length) {
+      return randomString(DIGITS, length)
+    },
+  },
+  {
+    id: "uuid4",
+    label: "UUIDs (version 4)",
+    description: "Random UUIDs, as in RFC 9562: 122 random bits, with the version and variant bits set.",
+    usesLength: false,
+    generate() {
+      const b = randomBytes(16)
+      b[6] = (b[6] & 0x0f) | 0x40 // version 4
+      b[8] = (b[8] & 0x3f) | 0x80 // variant 10
+      return formatUUID(b)
+    },
+  },
+  {
+    id: "uuid7",
+    label: "UUIDs (version 7)",
+    description: "Time-ordered UUIDs, as in RFC 9562: a 48-bit millisecond Unix timestamp, then random bits. These sort by creation time; several made in the same millisecond are not guaranteed to sort in order.",
+    usesLength: false,
+    generate() {
+      const b = randomBytes(16)
+      // Big-endian 48-bit millisecond timestamp. Division, not bit-shifts: JS shifts are 32-bit.
+      let ms = Date.now()
+      for (let i = 5; i >= 0; i--) {
+        b[i] = ms % 256
+        ms = Math.floor(ms / 256)
+      }
+      b[6] = (b[6] & 0x0f) | 0x70 // version 7
+      b[8] = (b[8] & 0x3f) | 0x80 // variant 10
+      return formatUUID(b)
     },
   },
   {
@@ -143,6 +234,40 @@ export const GENERATORS = [
     usesLength: false,
     generate() {
       return [randInt(256), randInt(256), randInt(256), randInt(256)].join(".")
+    },
+  },
+  {
+    id: "ipv6",
+    label: "IPv6 addresses",
+    description: "Uniformly distributed IPv6 addresses, written out in full as eight groups of four hex digits. Reserved ranges are included.",
+    usesLength: false,
+    generate() {
+      const h = toHex(randomBytes(16))
+      const groups = []
+      for (let i = 0; i < 32; i += 4) {
+        groups.push(h.slice(i, i + 4))
+      }
+      return groups.join(":")
+    },
+  },
+  {
+    id: "mac",
+    label: "MAC addresses",
+    description: "Random MAC addresses, as six colon-separated hex bytes. These are locally administered unicast addresses (the first byte's two low bits are set to 10), so they won't collide with manufacturer-assigned ones.",
+    usesLength: false,
+    generate() {
+      const b = randomBytes(6)
+      b[0] = (b[0] & 0xfc) | 0x02
+      return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join(":")
+    },
+  },
+  {
+    id: "hex-color",
+    label: "Hex colors",
+    description: "Random 24-bit colors, written as #rrggbb.",
+    usesLength: false,
+    generate() {
+      return "#" + toHex(randomBytes(3))
     },
   },
 ]

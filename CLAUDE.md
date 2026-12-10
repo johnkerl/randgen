@@ -3,13 +3,16 @@
 ## What this is
 
 A browser-based random-text generator: passwords, letter groups, and IPv4 addresses, hosted at
-https://johnkerl.org/randgen. It is a web port of Python scripts kept in `~/scripts`:
+https://johnkerl.org/randgen. It is a UI derived from Python scripts kept in `~/scripts`,
+which were the original implementations:
 
 - `one-offs/full-rando`, `one-offs/rand-alpha-num`
 - `fundam/rand44`, `fundam/rand55`, `fundam/randipv4`
 
-In the UI the generators have friendly names, but in the code they're identified by the script names
-(`id` in `generators.js`, and the `<option>` values in `index.html`). The ids are also what's stored
+In the UI the generators have friendly names, but in the code they're identified by ids
+(`id` in `generators.js`, and the `<option>` values in `index.html`). For the ones with a Python
+script, the id is the script's name. The rest (tokens, PINs, UUIDs, IPv6, MAC addresses, colors)
+have no script, and their ids are made up. The ids are also what's stored
 in local storage for the dropdown, so renaming an id resets visitors' remembered selection.
 
 | Script name      | Name in the UI                  |
@@ -19,6 +22,13 @@ in local storage for the dropdown, so renaming an id resets visitors' remembered
 | `rand44`         | Uppercase 4x4 with replacement  |
 | `rand55`         | Uppercase 5x5 permutations      |
 | `randipv4`       | IPv4 addresses                  |
+| (none)           | Hex tokens (`hex-token`)        |
+| (none)           | URL-safe base64 tokens (`base64url-token`) |
+| (none)           | Numeric PINs (`pin`)            |
+| (none)           | UUIDs, versions 4 and 7 (`uuid4`, `uuid7`) |
+| (none)           | IPv6 addresses (`ipv6`)         |
+| (none)           | MAC addresses (`mac`)           |
+| (none)           | Hex colors (`hex-color`)        |
 
 The look and feel is meant to match `../word-finder` and `../pangram-checker`.
 
@@ -44,14 +54,18 @@ must be served over http; opening `index.html` from `file://` won't work.
   with a date for cache-busting. To pick up Sliver changes, copy the file under a new dated name
   and update the import in `index.html`.
 
-## Things to keep in sync
+## Things to keep in mind
 
-- The Python scripts and `generators.js` are meant to behave identically: same alphabets, same
-  per-set requirements. If you change one, change the other, and the header comments and the
-  generator descriptions in `generators.js` as well.
-- The alphabets deliberately omit uppercase `I` and `O`, lowercase `l`, and the digits `0` and `1`.
+- The Python scripts were the starting point, but `generators.js` is not required to match them,
+  and the two have drifted. For example, `full-rando` has no minimum length here, while the script
+  may differ. Don't assume a change to one needs a change to the other.
+- The password alphabets deliberately omit uppercase `I` and `O`, lowercase `l`, and the digits `0`
+  and `1`.
 - `rand-alpha-num` deliberately lists each digit twice.
-- `full-rando` requires at least one character from each of its four sets, and a length of at least 8.
+- Each generator with `usesLength: true` also needs a `lengthLabel`, which is the text shown next
+  to the length field.
+- `full-rando` requires at least one character from each of its four sets, except at lengths under
+  4, where that's impossible.
 - Local-storage keys come from Sliver's `Persistent*` widgets and are scoped to the page URL.
 
 ## Sliver additions made for this app
