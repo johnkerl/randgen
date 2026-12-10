@@ -8,6 +8,18 @@ https://johnkerl.org/randgen. It is a web port of Python scripts kept in `~/scri
 - `one-offs/full-rando`, `one-offs/rand-alpha-num`
 - `fundam/rand44`, `fundam/rand55`, `fundam/randipv4`
 
+In the UI the generators have friendly names, but in the code they're identified by the script names
+(`id` in `generators.js`, and the `<option>` values in `index.html`). The ids are also what's stored
+in local storage for the dropdown, so renaming an id resets visitors' remembered selection.
+
+| Script name      | Name in the UI                  |
+|------------------|---------------------------------|
+| `full-rando`     | Passwords with symbols          |
+| `rand-alpha-num` | Alphanumeric passwords          |
+| `rand44`         | Uppercase 4x4 with replacement  |
+| `rand55`         | Uppercase 5x5 permutations      |
+| `randipv4`       | IPv4 addresses                  |
+
 The look and feel is meant to match `../word-finder` and `../pangram-checker`.
 
 ## Dev workflow

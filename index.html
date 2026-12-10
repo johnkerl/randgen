@@ -187,11 +187,11 @@
     <tr>
       <td style="text-align:right">
         <select tabindex=1 id="generator-dropdown">
-          <option value="full-rando" selected>full-rando</option>
-          <option value="rand-alpha-num">rand-alpha-num</option>
-          <option value="rand44">rand44</option>
-          <option value="rand55">rand55</option>
-          <option value="randipv4">randipv4</option>
+          <option value="full-rando" selected>Passwords with symbols</option>
+          <option value="rand-alpha-num">Alphanumeric passwords</option>
+          <option value="rand44">Uppercase 4x4 with replacement</option>
+          <option value="rand55">Uppercase 5x5 permutations</option>
+          <option value="randipv4">IPv4 addresses</option>
         </select>
       </td>
       <td>&nbsp;</td>
@@ -363,7 +363,7 @@
 
       if (gen.usesLength && length < gen.minLength) {
         this.elements.message.set(
-          gen.label + " needs a length of at least " + gen.minLength + ".")
+          gen.label + ": the length must be at least " + gen.minLength + ".")
         return
       }
 

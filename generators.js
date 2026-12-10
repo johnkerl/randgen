@@ -86,12 +86,12 @@ const A_TO_Z_NO_J = "ABCDEFGHIKLMNOPQRSTUVWXYZ"
 const MAX_TRIES = 10000
 
 // ----------------------------------------------------------------
-// Each generator: id, label, description, usesLength, minLength (if usesLength), generate(length).
+// Each generator: id (the Python script's name; also the stored dropdown value), label (shown to the user), description, usesLength, minLength (if usesLength), generate(length).
 
 export const GENERATORS = [
   {
     id: "full-rando",
-    label: "full-rando",
+    label: "Passwords with symbols",
     description:
       "Password: lowercase, uppercase, digits, and the symbols !@#$%^&, with at least one of each kind. The length must be at least 8. Easily confused characters (I O l 0 1) are left out.",
     usesLength: true,
@@ -102,12 +102,12 @@ export const GENERATORS = [
         countIn(w, FR_UPPERS) >= 1 &&
         countIn(w, FR_NUMBERS) >= 1 &&
         countIn(w, FR_SPECIALS) >= 1
-      return generateAccepted(FR_ALL, length, accept, MAX_TRIES, "full-rando")
+      return generateAccepted(FR_ALL, length, accept, MAX_TRIES, "Passwords with symbols")
     },
   },
   {
     id: "rand-alpha-num",
-    label: "rand-alpha-num",
+    label: "Alphanumeric passwords",
     description: "Letters and digits, with no per-class requirements. Each digit is twice as likely as each letter. Easily confused characters (I O l 0 1) are left out.",
     usesLength: true,
     minLength: 1,
@@ -117,7 +117,7 @@ export const GENERATORS = [
   },
   {
     id: "rand44",
-    label: "rand44",
+    label: "Uppercase 4x4 with replacement",
     description: "Sixteen random uppercase letters, sampled with replacement, as four dash-separated groups of four.",
     usesLength: false,
     generate() {
@@ -127,7 +127,7 @@ export const GENERATORS = [
   },
   {
     id: "rand55",
-    label: "rand55",
+    label: "Uppercase 5x5 permutations",
     description:
       "A random permutation of the 25 uppercase letters excluding J, as five dash-separated groups of five.",
     usesLength: false,
@@ -138,7 +138,7 @@ export const GENERATORS = [
   },
   {
     id: "randipv4",
-    label: "randipv4",
+    label: "IPv4 addresses",
     description: "Uniformly distributed IPv4 address (every octet 0-255, so reserved ranges are included).",
     usesLength: false,
     generate() {
