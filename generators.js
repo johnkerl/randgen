@@ -1,7 +1,7 @@
 "use strict";
 
 // Ports of the Python generators: fundam/rand44, fundam/rand55, fundam/randipv4,
-// one-offs/full-rando, one-offs/rand-alpha-num, one-offs/rand-pw.
+// one-offs/full-rando, one-offs/rand-alpha-num.
 //
 // Randomness is from crypto.getRandomValues, not Math.random.
 
@@ -79,13 +79,6 @@ const FR_ALL      = FR_LOWERS + FR_UPPERS + FR_NUMBERS + FR_SPECIALS
 // each letter (digits are a quarter of the output rather than about a seventh).
 const AN_ALL = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ2345678923456789"
 
-// rand-pw
-const PW_ALL = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789#$&!."
-const PW_LOWER = "abcdefghijkmnopqrstuvwxyz"
-const PW_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ"
-const PW_DIGIT = "23456789"
-const PW_SPECIAL = "#$&!."
-
 // rand44 / rand55
 const A_TO_Z = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 const A_TO_Z_NO_J = "ABCDEFGHIKLMNOPQRSTUVWXYZ"
@@ -100,32 +93,16 @@ export const GENERATORS = [
     id: "full-rando",
     label: "full-rando",
     description:
-      "Password: lowercase, uppercase, digits, and the symbols !@#$%^&, with at least two of each kind. Easily confused characters (I O l 0 1) are left out.",
+      "Password: lowercase, uppercase, digits, and the symbols !@#$%^&, with at least one of each kind. The length must be at least 8. Easily confused characters (I O l 0 1) are left out.",
     usesLength: true,
-    minLength: 8, // 2 each of 4 classes
+    minLength: 8,
     generate(length) {
       const accept = (w) =>
-        countIn(w, FR_LOWERS) >= 2 &&
-        countIn(w, FR_UPPERS) >= 2 &&
-        countIn(w, FR_NUMBERS) >= 2 &&
-        countIn(w, FR_SPECIALS) >= 2
+        countIn(w, FR_LOWERS) >= 1 &&
+        countIn(w, FR_UPPERS) >= 1 &&
+        countIn(w, FR_NUMBERS) >= 1 &&
+        countIn(w, FR_SPECIALS) >= 1
       return generateAccepted(FR_ALL, length, accept, MAX_TRIES, "full-rando")
-    },
-  },
-  {
-    id: "rand-pw",
-    label: "rand-pw",
-    description:
-      "Password: lowercase, uppercase, digits, and the symbols #$&!. , with at least one of each kind. Easily confused characters (I O l 0 1) are left out.",
-    usesLength: true,
-    minLength: 4,
-    generate(length) {
-      const accept = (w) =>
-        countIn(w, PW_LOWER) >= 1 &&
-        countIn(w, PW_UPPER) >= 1 &&
-        countIn(w, PW_DIGIT) >= 1 &&
-        countIn(w, PW_SPECIAL) >= 1
-      return generateAccepted(PW_ALL, length, accept, MAX_TRIES, "rand-pw")
     },
   },
   {

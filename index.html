@@ -65,9 +65,9 @@
   }
 
   /* INPUTS */
-  input, select {
+  input {
     font-weight: bold;
-    font-size: 0.8em;
+    color: black;
   }
 
   /* BUTTONS */
@@ -94,6 +94,7 @@
   #output {
     display: block;
     font-family: "Courier New", Courier, monospace;
+    font-size: 0.9em;
     white-space: pre-wrap;
     overflow-wrap: anywhere; /* long passwords wrap on narrow screens */
     margin: 8px 4px;
@@ -179,13 +180,14 @@
   <legend>
     <button id="generate-button" class="maroon" style="margin:0">Generate</button>
     <button id="copy-button" class="maroon" style="margin:0">Copy</button>
+    <button id="clear-button" class="maroon" style="margin:0">Clear</button>
+    <button id="reset-button" class="maroon" style="margin:0">Reset</button>
   </legend>
   <table>
     <tr>
       <td style="text-align:right">
         <select tabindex=1 id="generator-dropdown">
           <option value="full-rando" selected>full-rando</option>
-          <option value="rand-pw">rand-pw</option>
           <option value="rand-alpha-num">rand-alpha-num</option>
           <option value="rand44">rand44</option>
           <option value="rand55">rand55</option>
@@ -291,6 +293,12 @@
       this.elements.generateButton = new Button(
         "generate-button", "Generate", (event) => this.generate(),
       )
+      this.elements.clearButton = new Button(
+        "clear-button", "Clear", (event) => this.clear(),
+      )
+      this.elements.resetButton = new Button(
+        "reset-button", "Reset", (event) => this.reset(),
+      )
       this.elements.copyButton = new CopyButton(
         "copy-button", "Copy", () => this.lines.join("\n"),
       )
@@ -329,14 +337,29 @@
       this.elements.lengthInput.underlying.disabled = !gen.usesLength
     }
 
+    // Back to the defaults: full-rando, length 20, count 1. These are remembered, as for any change.
+    reset() {
+      // resetToDefault() also updates local storage.
+      this.elements.lengthInput.resetToDefault()
+      this.elements.countInput.resetToDefault()
+      // Setting .value from JS doesn't fire "change"; dispatching it runs the dropdown's callback
+      // (update the description and regenerate) and its local-storage write.
+      this.elements.generatorDropdown.underlying.value = DEFAULT_GENERATOR_ID
+      this.elements.generatorDropdown.underlying.dispatchEvent(new Event("change"))
+    }
+
+    clear() {
+      this.lines = []
+      this.elements.message.set("")
+      this.elements.output.set("")
+    }
+
     generate() {
       const gen = this.currentGenerator()
       const length = this.elements.lengthInput.get()
       const count = this.elements.countInput.get()
 
-      this.lines = []
-      this.elements.message.set("")
-      this.elements.output.set("")
+      this.clear()
 
       if (gen.usesLength && length < gen.minLength) {
         this.elements.message.set(
