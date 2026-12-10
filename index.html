@@ -231,7 +231,6 @@
       <td class="smallertext"> How many </td>
     </tr>
   </table>
-  <div id="generator-description" class="smallertext"></div>
 </fieldset>
 
 <div>
@@ -242,10 +241,12 @@
 <!-- ================================================================ -->
 <hr>
 <div class=smallertext>
-  Random values come from the browser&rsquo;s <code>crypto.getRandomValues</code>.
-  Nothing is sent anywhere: values are generated in this page.
+  <div id="generator-description"></div>
+  <p>
+    Random values come from the browser&rsquo;s <code>crypto.getRandomValues</code>.
+    Nothing is sent anywhere: values are generated in this page.
+  </p>
 </div>
-<br>
 <div class=smallertext>
   <label class="switch">
     <input type="checkbox" id="light-theme-dark-theme-toggle">
