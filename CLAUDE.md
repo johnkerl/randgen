@@ -79,7 +79,7 @@ must be served over http; opening `index.html` from `file://` won't work.
 
 ## Word list
 
-- `words.txt` has 4,493 words, each 4 to 7 letters and only `a` through `z`, with no duplicates.
+- `words.txt` has about 4500 words, each 4 to 7 letters and only `a` through `z`, with no duplicates.
   The README's "Word list" section says how it was derived and what was removed. It was reviewed
   by hand for offensive words, so be careful about adding words back.
 - Keep the count in step: the README says it in three places, and the passphrase description in

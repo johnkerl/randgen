@@ -17,7 +17,7 @@ mine, whose names are in parentheses below.
   Each digit is twice as likely as each letter.
 
 * **Passphrases**: random common English words joined by dashes, such as `prone-special-illness`.
-  The default is 5 words. There are 4,493 words, so each adds about 12 bits of randomness, and
+  The default is 5 words. There are about 4500 words, so each adds about 12 bits of randomness, and
   five words is about 61 bits. A word can repeat. See "Word list" below.
 
 * **Hex tokens**: lowercase hexadecimal digits. The length is in characters, at 4 bits each.
@@ -61,7 +61,7 @@ Each generator remembers its own length.
 
 ## Word list
 
-The passphrase words are in `words.txt`, one per line: 4,493 lowercase words of 4 to 7 letters,
+The passphrase words are in `words.txt`, one per line: about 4500 lowercase words of 4 to 7 letters,
 using only the letters `a` through `z`. The aim is for the words to be common and comfortable to
 read aloud, so that a passphrase is easy to read, say, and type.
 
@@ -79,7 +79,7 @@ words that I found on the web, by keeping only these:
 * Not a set of the most obviously archaic words, such as `thou` and `whilst`. Some milder ones
   may remain.
 
-With 4,493 words, each word adds about 12.1 bits of randomness, so five words is about 60.7 bits.
+With about 4500 words, each word adds about 12.1 bits of randomness, so five words is about 60.7 bits.
 
 This app doesn't read the source lists: `words.txt` is a standalone copy, and can be edited by hand.
 If you change the number of words, update the count and the bits-per-word figure here, and in the

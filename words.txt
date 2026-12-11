@@ -465,7 +465,6 @@ boss
 both
 bother
 bottle
-bottom
 bough
 bought
 bound
@@ -1276,8 +1275,6 @@ epistle
 epoch
 equal
 equally
-erect
-erected
 errand
 error
 escape
@@ -1445,7 +1442,6 @@ fine
 finely
 finer
 finest
-finger
 finish
 fire
 firing
@@ -1789,9 +1785,6 @@ happily
 happy
 harbor
 harbour
-hard
-harder
-hardest
 hardly
 hardy
 hare
@@ -2062,7 +2055,6 @@ joys
 judge
 judged
 judging
-juice
 jump
 jumped
 jumping
@@ -2235,7 +2227,6 @@ limb
 lime
 limit
 limited
-limp
 line
 lined
 linen
@@ -2730,7 +2721,6 @@ parent
 parish
 park
 parlor
-parlour
 parson
 part
 partake
@@ -3563,7 +3553,6 @@ skill
 skilled
 skin
 skipper
-skirt
 skull
 slate
 sledge
@@ -3694,7 +3683,6 @@ spot
 spotted
 spouse
 spray
-spread
 spring
 sprung
 spun
@@ -3794,7 +3782,6 @@ string
 strip
 strive
 strode
-stroke
 stroll
 strong
 strove

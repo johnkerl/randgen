@@ -176,7 +176,7 @@ export const GENERATORS = [
   {
     id: "passphrase",
     label: "Passphrases",
-    description: "Random common English words joined by dashes. The words are 4 to 7 letters long, drawn independently from a list of 4,493 words, so each word adds about 12 bits of randomness: five words is about 61 bits. A word can repeat.",
+    description: "Random common English words joined by dashes. The words are 4 to 7 letters long, drawn independently from a list of about 4500 words, so each word adds about 12 bits of randomness: five words is about 61 bits. A word can repeat.",
     usesLength: true,
     lengthLabel: "Word count",
     defaultLength: 5,
