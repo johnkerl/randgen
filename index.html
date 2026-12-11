@@ -193,6 +193,7 @@
           <optgroup label="Passwords and tokens">
             <option value="full-rando" selected>Passwords with symbols</option>
             <option value="rand-alpha-num">Alphanumeric passwords</option>
+            <option value="passphrase">Passphrases</option>
             <option value="hex-token">Hex tokens</option>
             <option value="base64url-token">URL-safe base64 tokens</option>
             <option value="pin">Numeric PINs</option>
@@ -264,6 +265,7 @@
     CopyButton,
     GenericElement,
     LightDarkThemeSlider,
+    IntRangeInput,
     PersistentDropdown,
     PersistentIntRangeInput,
     TextSpan,
@@ -274,6 +276,8 @@
     DEFAULT_GENERATOR_ID,
     GENERATORS,
     getGenerator,
+    loadWordList,
+    wordListLoaded,
   } from "./generators.js"
 
   setErrorWidget("error-container", "error-text")
@@ -282,6 +286,16 @@
   const MIN_LENGTH = 1
   const MAX_LENGTH = 256
 
+  // The length means different things to different generators (characters, words, digits), so each
+  // generator remembers its own, in local storage. This is page-scoped, like Sliver's own keys.
+  function lengthKey(generator) {
+    return window.location.origin + window.location.pathname + ":length:" + generator.id
+  }
+
+  function defaultLengthFor(generator) {
+    return generator.defaultLength !== undefined ? generator.defaultLength : DEFAULT_LENGTH
+  }
+
   const DEFAULT_COUNT = 1
   const MIN_COUNT = 1
   const MAX_COUNT = 100
@@ -289,6 +303,7 @@
   class RandGenApp {
     constructor() {
       this.lines = []
+      this.wordListError = null // Set if words.txt can't be loaded.
 
       this.elements = {}
       this.elements.output = new TextSpan("output", "")
@@ -297,14 +312,18 @@
       this.elements.lengthLabel = new TextSpan("length-label", "Password length")
       this.elements.lengthRow = new GenericElement("length-row")
 
-      // Local-storage-backed: generator choice, password length, and how-many.
+      // Local-storage-backed: generator choice, length (per generator; see below), and how-many.
       this.elements.generatorDropdown = new PersistentDropdown(
         "generator-dropdown",
         (event) => { this.onGeneratorChanged(); this.generate() },
       )
-      this.elements.lengthInput = new PersistentIntRangeInput(
+      // Not a Persistent* widget: the stored value depends on which generator is selected.
+      this.elements.lengthInput = new IntRangeInput(
         "length-input", DEFAULT_LENGTH, MIN_LENGTH, MAX_LENGTH,
-        (event) => this.generate(),
+        (event) => {
+          localStorage.setItem(lengthKey(this.currentGenerator()), this.elements.lengthInput.get())
+          this.generate()
+        },
       )
       this.elements.countInput = new PersistentIntRangeInput(
         "count-input", DEFAULT_COUNT, MIN_COUNT, MAX_COUNT,
@@ -344,6 +363,11 @@
       this.onGeneratorChanged()
       this.generate()
       this.elements.generateButton.focus()
+
+      // The passphrase word list is a separate file. Regenerate once it arrives.
+      loadWordList("./words.txt")
+        .then(() => this.generate())
+        .catch((err) => { this.wordListError = err.message; this.generate() })
     }
 
     currentGenerator() {
@@ -356,15 +380,28 @@
       // Only some generators use the length, and its meaning varies.
       if (gen.usesLength) {
         this.elements.lengthLabel.set(gen.lengthLabel)
+        this.elements.lengthInput.set(this.storedLengthFor(gen))
       }
       this.elements.lengthRow.underlying.classList.toggle("dimmed", !gen.usesLength)
       this.elements.lengthInput.underlying.disabled = !gen.usesLength
     }
 
-    // Back to the defaults: full-rando, length 20, count 1. These are remembered, as for any change.
+    storedLengthFor(gen) {
+      const text = localStorage.getItem(lengthKey(gen))
+      const n = Number(text)
+      if (text !== null && Number.isInteger(n) && n >= MIN_LENGTH && n <= MAX_LENGTH) {
+        return n
+      }
+      return defaultLengthFor(gen)
+    }
+
+    // Back to the defaults: full-rando, count 1, and every generator's default length. These are
+    // remembered, as for any change.
     reset() {
+      for (const gen of GENERATORS) {
+        localStorage.removeItem(lengthKey(gen))
+      }
       // resetToDefault() also updates local storage.
-      this.elements.lengthInput.resetToDefault()
       this.elements.countInput.resetToDefault()
       // Setting .value from JS doesn't fire "change"; dispatching it runs the dropdown's callback
       // (update the description and regenerate) and its local-storage write.
@@ -384,6 +421,14 @@
       const count = this.elements.countInput.get()
 
       this.clear()
+
+      if (gen.needsWords && !wordListLoaded()) {
+        this.elements.message.set(
+          this.wordListError !== null
+            ? "Couldn't load the word list: " + this.wordListError
+            : "Loading the word list ...")
+        return
+      }
 
       try {
         for (let i = 0; i < count; i++) {

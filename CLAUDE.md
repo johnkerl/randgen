@@ -22,6 +22,7 @@ in local storage for the dropdown, so renaming an id resets visitors' remembered
 | `rand44`         | Uppercase 4x4 with replacement  |
 | `rand55`         | Uppercase 5x5 permutations      |
 | `randipv4`       | IPv4 addresses                  |
+| (none)           | Passphrases (`passphrase`)      |
 | (none)           | Hex tokens (`hex-token`)        |
 | (none)           | URL-safe base64 tokens (`base64url-token`) |
 | (none)           | Numeric PINs (`pin`)            |
@@ -50,6 +51,9 @@ must be served over http; opening `index.html` from `file://` won't work.
 - `index.html` — the app: markup, CSS, and the `RandGenApp` class.
 - `generators.js` — the generator logic: `GENERATORS`, `getGenerator`, `randInt`, `choice`,
   `sample`. Plain ES module with no DOM use, so it can be imported from Node for testing.
+- `words.txt` — the passphrase word list, one word per line. It is a standalone copy, with no link
+  to any other app. `generators.js` loads it at runtime via `loadWordList()`; generators with
+  `needsWords: true` wait for it. See "Word list" below.
 - `sliver-*.js` — vendored copy of the Sliver JS library (from `~/website/sliver/sliver.js`), named
   with a date for cache-busting. To pick up Sliver changes, copy the file under a new dated name
   and update the import in `index.html`.
@@ -63,10 +67,26 @@ must be served over http; opening `index.html` from `file://` won't work.
   and `1`.
 - `rand-alpha-num` deliberately lists each digit twice.
 - Each generator with `usesLength: true` also needs a `lengthLabel`, which is the text shown next
-  to the length field.
+  to the length field. It may also set `defaultLength`; otherwise the page default (20) applies.
+- The length is remembered per generator, in local storage under
+  `<page URL>:length:<generator id>`, since it means different things (characters, words, digits).
+  This is the page's own code, not a Sliver `Persistent*` widget. The generator choice and the count
+  are Sliver `Persistent*` widgets.
 - `full-rando` requires at least one character from each of its four sets, except at lengths under
   4, where that's impossible.
-- Local-storage keys come from Sliver's `Persistent*` widgets and are scoped to the page URL.
+- Sliver's `Persistent*` widgets scope their local-storage keys to the page URL.
+- The page has to be served over http, as the word list is fetched.
+
+## Word list
+
+- `words.txt` has 4,493 words, each 4 to 7 letters and only `a` through `z`, with no duplicates.
+  The README's "Word list" section says how it was derived and what was removed. It was reviewed
+  by hand for offensive words, so be careful about adding words back.
+- Keep the count in step: the README says it in three places, and the passphrase description in
+  `generators.js` says it once, along with the approximate bits per word.
+- The list is not the EFF diceware list. That list was looked at and not used: nothing from it is
+  in `words.txt`, so its license (I believe CC BY 3.0 US) doesn't apply here.
+- The source frequency list was found on the web, and where exactly isn't recorded.
 
 ## Sliver additions made for this app
 

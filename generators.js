@@ -23,6 +23,31 @@ export function randInt(n) {
   }
 }
 
+// The word list for passphrases, from words.txt. It's loaded separately since it's data, not code:
+// call loadWordList() once, or setWordList() directly, e.g. from tests.
+let wordList = null
+
+export function setWordList(words) {
+  wordList = words
+}
+
+export function wordListLoaded() {
+  return wordList !== null
+}
+
+export async function loadWordList(url) {
+  const response = await fetch(url)
+  if (!response.ok) {
+    throw new Error(url + ": HTTP " + response.status)
+  }
+  const text = await response.text()
+  const words = text.split("\n").map((line) => line.trim()).filter((line) => line.length > 0)
+  if (words.length === 0) {
+    throw new Error(url + ": no words found")
+  }
+  setWordList(words)
+}
+
 export function randomBytes(n) {
   const bytes = new Uint8Array(n)
   crypto.getRandomValues(bytes)
@@ -112,7 +137,9 @@ function formatUUID(bytes) {
 // * id: the Python script's name, for those with one; also the stored dropdown value
 // * label: shown to the user
 // * description: shown under the controls
-// * usesLength, and if so lengthLabel (the text next to the length field)
+// * usesLength, and if so lengthLabel (the text next to the length field), and optionally
+//   defaultLength (else the page's default applies). The length is remembered per generator.
+// * needsWords, if it needs the word list to be loaded first
 // * generate(length)
 
 export const GENERATORS = [
@@ -144,6 +171,22 @@ export const GENERATORS = [
     lengthLabel: "Password length",
     generate(length) {
       return randomString(AN_ALL, length)
+    },
+  },
+  {
+    id: "passphrase",
+    label: "Passphrases",
+    description: "Random common English words joined by dashes. The words are 4 to 7 letters long, drawn independently from a list of 4,493 words, so each word adds about 12 bits of randomness: five words is about 61 bits. A word can repeat.",
+    usesLength: true,
+    lengthLabel: "Word count",
+    defaultLength: 5,
+    needsWords: true,
+    generate(length) {
+      const words = []
+      for (let i = 0; i < length; i++) {
+        words.push(wordList[randInt(wordList.length)])
+      }
+      return words.join("-")
     },
   },
   {

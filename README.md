@@ -16,6 +16,10 @@ mine, whose names are in parentheses below.
 * **Alphanumeric passwords** (`rand-alpha-num`): letters and digits, with no per-set requirements.
   Each digit is twice as likely as each letter.
 
+* **Passphrases**: random common English words joined by dashes, such as `prone-special-illness`.
+  The default is 5 words. There are 4,493 words, so each adds about 12 bits of randomness, and
+  five words is about 61 bits. A word can repeat. See "Word list" below.
+
 * **Hex tokens**: lowercase hexadecimal digits. The length is in characters, at 4 bits each.
 
 * **URL-safe base64 tokens**: characters from the base64url alphabet (`A-Z`, `a-z`, `0-9`, `-`,
@@ -26,6 +30,7 @@ mine, whose names are in parentheses below.
 The passwords leave out characters which are easy to confuse with one another: uppercase `I` and
 `O`, lowercase `l`, and the digits `0` and `1`. The length field applies only to the generators
 above; it is greyed out for the others, and its label changes to say what the length counts.
+Each generator remembers its own length.
 
 ## Identifiers
 
@@ -53,6 +58,32 @@ above; it is greyed out for the others, and its label changes to say what the le
 
 * **Uppercase 5x5 permutations** (`rand55`): a random permutation of the 25 uppercase letters other
   than J, as five dash-separated groups of five.
+
+## Word list
+
+The passphrase words are in `words.txt`, one per line: 4,493 lowercase words of 4 to 7 letters,
+using only the letters `a` through `z`. The aim is for the words to be common and comfortable to
+read aloud, so that a passphrase is easy to read, say, and type.
+
+I derived the list once, starting from a frequency-ranked list of about 10,000 common English
+words that I found on the web, by keeping only these:
+
+* Words of 4 to 7 letters, with letters only.
+* Not plurals of another word in the list: `boats` is dropped when `boat` is present.
+* Not proper nouns, nor `ascii`. I found these by checking against the
+  [ENABLE word list](https://github.com/dolph/dictionary), a Scrabble dictionary. Common modern
+  words absent from it, such as `email`, were kept.
+* Not words which might be unpleasant to read aloud or to receive: profanity, slurs and insults,
+  sexual or violent words, most words about death, drugs and alcohol, and most religious terms.
+  I reviewed the whole list by hand for this.
+* Not a set of the most obviously archaic words, such as `thou` and `whilst`. Some milder ones
+  may remain.
+
+With 4,493 words, each word adds about 12.1 bits of randomness, so five words is about 60.7 bits.
+
+This app doesn't read the source lists: `words.txt` is a standalone copy, and can be edited by hand.
+If you change the number of words, update the count and the bits-per-word figure here, and in the
+passphrase description in `generators.js`.
 
 Your choices of generator, length, and count are remembered in your browser's local storage.
 
